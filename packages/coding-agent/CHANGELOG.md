@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `pi --list-models` now shows an `endpoint` column with each model's base URL, and the fuzzy search pattern also matches against it.
+
 ### Fixed
 
 - Fixed `pi -p` treating prompts that start with YAML frontmatter as extension flags instead of user messages ([#4163](https://github.com/badlogic/pi-mono/issues/4163)).
