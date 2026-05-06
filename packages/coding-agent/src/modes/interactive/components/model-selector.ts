@@ -18,6 +18,7 @@ import { keyHint } from "./keybinding-hints.js";
 interface ModelItem {
 	provider: string;
 	id: string;
+	endpoint: string;
 	model: Model<any>;
 }
 
@@ -152,6 +153,7 @@ export class ModelSelectorComponent extends Container implements Focusable {
 			models = availableModels.map((model: Model<any>) => ({
 				provider: model.provider,
 				id: model.id,
+				endpoint: model.baseUrl ?? "",
 				model,
 			}));
 		} catch (error) {
@@ -171,6 +173,7 @@ export class ModelSelectorComponent extends Container implements Focusable {
 		this.scopedModelItems = this.scopedModels.map((scoped) => ({
 			provider: scoped.model.provider,
 			id: scoped.model.id,
+			endpoint: scoped.model.baseUrl ?? "",
 			model: scoped.model,
 		}));
 		this.activeModels = this.scope === "scoped" ? this.scopedModelItems : this.allModels;
@@ -220,7 +223,7 @@ export class ModelSelectorComponent extends Container implements Focusable {
 			? fuzzyFilter(
 					this.activeModels,
 					query,
-					({ id, provider }) => `${id} ${provider} ${provider}/${id} ${provider} ${id}`,
+					({ id, provider, endpoint }) => `${id} ${provider} ${provider}/${id} ${endpoint}`,
 				)
 			: this.activeModels;
 		this.selectedIndex = Math.min(this.selectedIndex, Math.max(0, this.filteredModels.length - 1));
@@ -250,13 +253,15 @@ export class ModelSelectorComponent extends Container implements Focusable {
 				const prefix = theme.fg("accent", "→ ");
 				const modelText = `${item.id}`;
 				const providerBadge = theme.fg("muted", `[${item.provider}]`);
+				const endpointText = item.endpoint ? theme.fg("muted", ` ${item.endpoint}`) : "";
 				const checkmark = isCurrent ? theme.fg("success", " ✓") : "";
-				line = `${prefix + theme.fg("accent", modelText)} ${providerBadge}${checkmark}`;
+				line = `${prefix + theme.fg("accent", modelText)} ${providerBadge}${endpointText}${checkmark}`;
 			} else {
 				const modelText = `  ${item.id}`;
 				const providerBadge = theme.fg("muted", `[${item.provider}]`);
+				const endpointText = item.endpoint ? theme.fg("muted", ` ${item.endpoint}`) : "";
 				const checkmark = isCurrent ? theme.fg("success", " ✓") : "";
-				line = `${modelText} ${providerBadge}${checkmark}`;
+				line = `${modelText} ${providerBadge}${endpointText}${checkmark}`;
 			}
 
 			this.listContainer.addChild(new Text(line, 0, 0));
@@ -281,6 +286,9 @@ export class ModelSelectorComponent extends Container implements Focusable {
 			const selected = this.filteredModels[this.selectedIndex];
 			this.listContainer.addChild(new Spacer(1));
 			this.listContainer.addChild(new Text(theme.fg("muted", `  Model Name: ${selected.model.name}`), 0, 0));
+			if (selected.endpoint) {
+				this.listContainer.addChild(new Text(theme.fg("muted", `  Endpoint: ${selected.endpoint}`), 0, 0));
+			}
 		}
 	}
 

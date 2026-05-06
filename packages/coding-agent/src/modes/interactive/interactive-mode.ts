@@ -457,18 +457,23 @@ export class InteractiveMode {
 				const items = models.map((m) => ({
 					id: m.id,
 					provider: m.provider,
+					endpoint: m.baseUrl ?? "",
 					label: `${m.provider}/${m.id}`,
 				}));
 
-				// Fuzzy filter by model ID + provider (allows "opus anthropic" to match)
-				const filtered = fuzzyFilter(items, prefix, (item) => `${item.id} ${item.provider}`);
+				// Fuzzy filter by model ID, provider, provider/model, and endpoint.
+				const filtered = fuzzyFilter(
+					items,
+					prefix,
+					(item) => `${item.id} ${item.provider} ${item.label} ${item.endpoint}`,
+				);
 
 				if (filtered.length === 0) return null;
 
 				return filtered.map((item) => ({
 					value: item.label,
 					label: item.id,
-					description: item.provider,
+					description: item.endpoint ? `${item.provider} ${item.endpoint}` : item.provider,
 				}));
 			};
 		}

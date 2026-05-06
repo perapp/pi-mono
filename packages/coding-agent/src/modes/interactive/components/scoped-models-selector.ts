@@ -66,6 +66,7 @@ function getSortedIds(enabledIds: EnabledIds, allIds: string[]): string[] {
 
 interface ModelItem {
 	fullId: string;
+	endpoint: string;
 	model: Model<any>;
 	enabled: boolean;
 }
@@ -154,11 +155,15 @@ export class ScopedModelsSelectorComponent extends Container implements Focusabl
 		// Filter out IDs that no longer have a corresponding model (e.g., after logout)
 		return getSortedIds(this.enabledIds, this.allIds)
 			.filter((id) => this.modelsById.has(id))
-			.map((id) => ({
-				fullId: id,
-				model: this.modelsById.get(id)!,
-				enabled: isEnabled(this.enabledIds, id),
-			}));
+			.map((id) => {
+				const model = this.modelsById.get(id)!;
+				return {
+					fullId: id,
+					endpoint: model.baseUrl ?? "",
+					model,
+					enabled: isEnabled(this.enabledIds, id),
+				};
+			});
 	}
 
 	private getFooterText(): string {
@@ -182,7 +187,9 @@ export class ScopedModelsSelectorComponent extends Container implements Focusabl
 	private refresh(): void {
 		const query = this.searchInput.getValue();
 		const items = this.buildItems();
-		this.filteredItems = query ? fuzzyFilter(items, query, (i) => `${i.model.id} ${i.model.provider}`) : items;
+		this.filteredItems = query
+			? fuzzyFilter(items, query, (i) => `${i.model.id} ${i.model.provider} ${i.fullId} ${i.endpoint}`)
+			: items;
 		this.selectedIndex = Math.min(this.selectedIndex, Math.max(0, this.filteredItems.length - 1));
 		this.updateList();
 		this.footerText.setText(this.getFooterText());
@@ -213,8 +220,9 @@ export class ScopedModelsSelectorComponent extends Container implements Focusabl
 			const prefix = isSelected ? theme.fg("accent", "→ ") : "  ";
 			const modelText = isSelected ? theme.fg("accent", item.model.id) : item.model.id;
 			const providerBadge = theme.fg("muted", ` [${item.model.provider}]`);
+			const endpointText = item.endpoint ? theme.fg("muted", ` ${item.endpoint}`) : "";
 			const status = allEnabled ? "" : item.enabled ? theme.fg("success", " ✓") : theme.fg("dim", " ✗");
-			this.listContainer.addChild(new Text(`${prefix}${modelText}${providerBadge}${status}`, 0, 0));
+			this.listContainer.addChild(new Text(`${prefix}${modelText}${providerBadge}${endpointText}${status}`, 0, 0));
 		}
 
 		// Add scroll indicator if needed
@@ -228,6 +236,9 @@ export class ScopedModelsSelectorComponent extends Container implements Focusabl
 			const selected = this.filteredItems[this.selectedIndex];
 			this.listContainer.addChild(new Spacer(1));
 			this.listContainer.addChild(new Text(theme.fg("muted", `  Model Name: ${selected.model.name}`), 0, 0));
+			if (selected.endpoint) {
+				this.listContainer.addChild(new Text(theme.fg("muted", `  Endpoint: ${selected.endpoint}`), 0, 0));
+			}
 		}
 	}
 
