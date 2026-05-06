@@ -42,7 +42,7 @@ export async function listModels(modelRegistry: ModelRegistry, searchPattern?: s
 	// Apply fuzzy filter if search pattern provided
 	let filteredModels: Model<Api>[] = models;
 	if (searchPattern) {
-		filteredModels = fuzzyFilter(models, searchPattern, (m) => `${m.provider} ${m.id}`);
+		filteredModels = fuzzyFilter(models, searchPattern, (m) => `${m.provider} ${m.id} ${m.baseUrl ?? ""}`);
 	}
 
 	if (filteredModels.length === 0) {
@@ -65,6 +65,7 @@ export async function listModels(modelRegistry: ModelRegistry, searchPattern?: s
 		maxOut: formatTokenCount(m.maxTokens),
 		thinking: m.reasoning ? "yes" : "no",
 		images: m.input.includes("image") ? "yes" : "no",
+		endpoint: m.baseUrl ?? "",
 	}));
 
 	const headers = {
@@ -74,6 +75,7 @@ export async function listModels(modelRegistry: ModelRegistry, searchPattern?: s
 		maxOut: "max-out",
 		thinking: "thinking",
 		images: "images",
+		endpoint: "endpoint",
 	};
 
 	const widths = {
@@ -83,6 +85,7 @@ export async function listModels(modelRegistry: ModelRegistry, searchPattern?: s
 		maxOut: Math.max(headers.maxOut.length, ...rows.map((r) => r.maxOut.length)),
 		thinking: Math.max(headers.thinking.length, ...rows.map((r) => r.thinking.length)),
 		images: Math.max(headers.images.length, ...rows.map((r) => r.images.length)),
+		endpoint: Math.max(headers.endpoint.length, ...rows.map((r) => r.endpoint.length)),
 	};
 
 	// Print header
@@ -93,6 +96,7 @@ export async function listModels(modelRegistry: ModelRegistry, searchPattern?: s
 		headers.maxOut.padEnd(widths.maxOut),
 		headers.thinking.padEnd(widths.thinking),
 		headers.images.padEnd(widths.images),
+		headers.endpoint.padEnd(widths.endpoint),
 	].join("  ");
 	console.log(headerLine);
 
@@ -105,6 +109,7 @@ export async function listModels(modelRegistry: ModelRegistry, searchPattern?: s
 			row.maxOut.padEnd(widths.maxOut),
 			row.thinking.padEnd(widths.thinking),
 			row.images.padEnd(widths.images),
+			row.endpoint.padEnd(widths.endpoint),
 		].join("  ");
 		console.log(line);
 	}
